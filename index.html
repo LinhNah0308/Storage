@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STORAGE MANAGER</title>
+    <style>
+        /* Cài đặt nền trắng kết hợp Cyan */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffffff 0%, #e0ffff 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 139, 139, 0.2);
+        }
+
+        /* Tiêu đề STORAGE */
+        .title {
+            text-align: center;
+            color: #008b8b; /* Dark Cyan */
+            font-size: 2.8em;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 255, 255, 0.3);
+            font-weight: 900;
+        }
+
+        .date {
+            text-align: center;
+            color: #0077cc;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        /* Thẻ hiển thị từng mặt hàng */
+        .item-card {
+            border: 2px solid #00ffff; /* Cyan border */
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: #ffffff;
+            box-shadow: 0 4px 6px rgba(0, 255, 255, 0.1);
+        }
+
+        .item-title {
+            font-size: 1.5em;
+            color: #008b8b;
+            margin-top: 0;
+            border-bottom: 2px dashed #e0ffff;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        /* Lưới hiển thị Kho, Thùng lạnh... */
+        .locations {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .location {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f0ffff; /* Light Cyan */
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .loc-name {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #005c5c;
+        }
+
+        /* Nút tăng giảm chạm ấn */
+        .counter {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn {
+            width: 45px;
+            height: 45px;
+            font-size: 1.8em;
+            background-color: #00ced1; /* Dark Turquoise/Cyan */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            user-select: none; /* Tránh bôi đen text khi bấm nhanh */
+            touch-action: manipulation; /* Tối ưu cho màn hình cảm ứng */
+        }
+
+        .btn:active {
+            background-color: #008b8b;
+            transform: scale(0.95);
+        }
+
+        .count-val {
+            font-size: 1.5em;
+            min-width: 35px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .total-row {
+            margin-top: 15px;
+            font-size: 1.3em;
+            font-weight: bold;
+            text-align: right;
+            color: #ff8c00;
+            padding-top: 10px;
+            border-top: 1px solid #e0ffff;
+        }
+
+        /* Nút xoá kho */
+        .reset-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            background-color: #ff4500;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 30px;
+            box-shadow: 0 4px 6px rgba(255, 69, 0, 0.3);
+        }
+
+        .reset-btn:active {
+            background-color: #cc3700;
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">[==STORAGE==]</h1>
+        <p id="date-display" class="date"></p>
+
+        <!-- Danh sách hàng hoá sẽ được JavaScript tạo tự động ở đây -->
+        <div id="inventory-list"></div>
+
+        <button id="reset-btn" class="reset-btn">6. Xoá tất cả số lượng hàng (Về 0)</button>
+    </div>
+
+    <script>
+        // Dữ liệu kho hàng
+        const items = [
+            { id: '1', name: 'Tiger lon', locs: { kho: 0, thungLanh: 0, keHang: 0, tuLanh: 0 } },
+            { id: '2', name: 'Saigon chai', locs: { kho: 0, thungLanh: 0, keHang: 0, tuLanh: 0 } },
+            { id: '3', name: 'Saigon lon', locs: { kho: 0, thungLanh: 0, keHang: 0, tuLanh: 0 } },
+            { id: '4', name: 'Coca', locs: { kho: 0, thungLanh: 0, keHang: 0, tuLanh: 0 } },
+            { id: '5', name: 'Suối', locs: { kho: 0, thungLanh: 0, keHang: 0, tuLanh: 0 } }
+        ];
+
+        const locNames = {
+            kho: 'Kho',
+            thungLanh: 'Thùng lạnh',
+            keHang: 'Kệ hàng',
+            tuLanh: 'Tủ lạnh'
+        };
+
+        // Hàm render (vẽ) giao diện từ dữ liệu
+        function render() {
+            const list = document.getElementById('inventory-list');
+            list.innerHTML = '';
+
+            items.forEach((item, itemIndex) => {
+                let total = 0;
+                let locHtml = '';
+
+                // Lặp qua 4 vị trí để tạo nút bấm
+                for (let locKey in item.locs) {
+                    let qty = item.locs[locKey];
+                    total += qty;
+                    locHtml += `
+                        <div class="location">
+                            <div class="loc-name">${locNames[locKey]}</div>
+                            <div class="counter">
+                                <div class="btn" onclick="changeQty(${itemIndex}, '${locKey}', -1)">-</div>
+                                <div class="count-val">${qty}</div>
+                                <div class="btn" onclick="changeQty(${itemIndex}, '${locKey}', 1)">+</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Tạo thẻ Card cho sản phẩm
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <h2 class="item-title">${item.id}. ${item.name}</h2>
+                    <div class="locations">${locHtml}</div>
+                    <div class="total-row">Tổng: <span>${total}</span></div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        // Hàm tăng giảm số lượng khi ấn nút
+        window.changeQty = function(itemIndex, locKey, delta) {
+            let newVal = items[itemIndex].locs[locKey] + delta;
+            // Ngăn không cho số lượng bị âm
+            if (newVal < 0) newVal = 0; 
+            items[itemIndex].locs[locKey] = newVal;
+            render(); // Cập nhật lại màn hình ngay lập tức
+        }
+
+        // Hàm xoá kho
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            if(confirm("Bạn có chắc chắn muốn xoá toàn bộ số lượng hàng về 0 không?")) {
+                items.forEach(item => {
+                    for (let locKey in item.locs) {
+                        item.locs[locKey] = 0;
+                    }
+                });
+                render();
+            }
+        });
+
+        // Hàm cập nhật ngày giờ Việt Nam
+        function updateDate() {
+            const options = { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' };
+            const dateStr = new Date().toLocaleDateString('vi-VN', options);
+            document.getElementById('date-display').innerText = '• Ngày hiện tại: ' + dateStr + ' (Giờ Việt Nam)';
+        }
+
+        // Khởi chạy khi tải trang
+        updateDate();
+        render();
+    </script>
+</body>
+</html>
