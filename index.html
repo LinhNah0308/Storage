@@ -63,7 +63,7 @@
         /* Lưới hiển thị Kho, Thùng lạnh... */
         .locations {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
             gap: 15px;
         }
 
@@ -80,13 +80,29 @@
             font-weight: bold;
             margin-bottom: 10px;
             color: #005c5c;
+            font-size: 1.1em;
         }
 
         /* Nút tăng giảm chạm ấn */
-        .counter {
+        .counter-group {
             display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .counter-row {
+            display: flex;
+            justify-content: center;
             align-items: center;
             gap: 15px;
+        }
+
+        .counter-row-multi {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
         }
 
         .btn {
@@ -102,8 +118,8 @@
             justify-content: center;
             align-items: center;
             box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            user-select: none; /* Tránh bôi đen text khi bấm nhanh */
-            touch-action: manipulation; /* Tối ưu cho màn hình cảm ứng */
+            user-select: none;
+            touch-action: manipulation;
         }
 
         .btn:active {
@@ -111,9 +127,22 @@
             transform: scale(0.95);
         }
 
+        /* Styling riêng cho nút +10 và +100 */
+        .btn-multi {
+            width: 55px;
+            height: 38px;
+            font-size: 1.1em;
+            font-weight: bold;
+            background-color: #20b2aa; /* Light Sea Green để phân biệt với nút +/- */
+        }
+
+        .btn-multi:active {
+            background-color: #008080;
+        }
+
         .count-val {
             font-size: 1.5em;
-            min-width: 35px;
+            min-width: 40px;
             text-align: center;
             font-weight: bold;
         }
@@ -142,6 +171,7 @@
             cursor: pointer;
             margin-top: 30px;
             box-shadow: 0 4px 6px rgba(255, 69, 0, 0.3);
+            touch-action: manipulation;
         }
 
         .reset-btn:active {
@@ -155,10 +185,9 @@
         <h1 class="title">[==STORAGE==]</h1>
         <p id="date-display" class="date"></p>
 
-        <!-- Danh sách hàng hoá sẽ được JavaScript tạo tự động ở đây -->
         <div id="inventory-list"></div>
 
-        <button id="reset-btn" class="reset-btn">6. Xoá tất cả số lượng hàng (Về 0)</button>
+        <button id="reset-btn" class="reset-btn">Xoá tất cả số lượng hàng (Về 0)</button>
     </div>
 
     <script>
@@ -194,10 +223,16 @@
                     locHtml += `
                         <div class="location">
                             <div class="loc-name">${locNames[locKey]}</div>
-                            <div class="counter">
-                                <div class="btn" onclick="changeQty(${itemIndex}, '${locKey}', -1)">-</div>
-                                <div class="count-val">${qty}</div>
-                                <div class="btn" onclick="changeQty(${itemIndex}, '${locKey}', 1)">+</div>
+                            <div class="counter-group">
+                                <div class="counter-row">
+                                    <div class="btn" onclick="changeQty(${itemIndex}, '${locKey}', -1)">-</div>
+                                    <div class="count-val">${qty}</div>
+                                    <div class="btn" onclick="changeQty(${itemIndex}, '${locKey}', 1)">+</div>
+                                </div>
+                                <div class="counter-row-multi">
+                                    <div class="btn btn-multi" onclick="changeQty(${itemIndex}, '${locKey}', 10)">+10</div>
+                                    <div class="btn btn-multi" onclick="changeQty(${itemIndex}, '${locKey}', 100)">+100</div>
+                                </div>
                             </div>
                         </div>
                     `;
